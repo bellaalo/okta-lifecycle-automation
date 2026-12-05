@@ -1,0 +1,54 @@
+{
+  "notice": "Direct app-role groups reconciled by the JML service. Department groups are Terraform group rules and are not added or removed here.",
+  "managedGroupNames": [
+    "JML-Engineering-App",
+    "JML-Engineering-Approvers",
+    "JML-Finance-App",
+    "JML-People-App",
+    "JML-Privileged-Access"
+  ],
+  "privilegedGroupNames": [
+    "JML-Privileged-Access"
+  ],
+  "roles": {
+    "Engineer": [
+      "JML-Engineering-App"
+    ],
+    "Engineering Manager": [
+      "JML-Engineering-App",
+      "JML-Engineering-Approvers",
+      "JML-Privileged-Access"
+    ],
+    "Finance Analyst": [
+      "JML-Finance-App"
+    ],
+    "People Partner": [
+      "JML-People-App"
+    ],
+    "Contract Engineer": [
+      "JML-Engineering-App"
+    ]
+  },
+  "ruleGroups": [
+    {
+      "name": "JML-Engineering",
+      "department": "Engineering",
+      "userType": "Employee"
+    },
+    {
+      "name": "JML-Finance",
+      "department": "Finance",
+      "userType": null
+    },
+    {
+      "name": "JML-People",
+      "department": "People",
+      "userType": null
+    },
+    {
+      "name": "JML-Contractors",
+      "department": null,
+      "userType": "Contractor"
+    }
+  ]
+}
