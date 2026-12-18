@@ -1,0 +1,10 @@
+# Fictional people for a developer-org demo. example.com addresses only. Not real employees.
+employeeNumber,firstName,lastName,email,login,title,department,userType,costCenter,managerEmployeeNumber,employmentStatus,recordVersion
+E10001,Ada,Okoro,ada.okoro@example.com,ada.okoro@example.com,Engineer,Engineering,Employee,CC-4100,E10003,ACTIVE,1
+E10002,Benito,Alvarez,benito.alvarez@example.com,benito.alvarez@example.com,Engineer,Engineering,Employee,CC-4100,E10003,ACTIVE,3
+E10003,Chia,Patel,chia.patel@example.com,chia.patel@example.com,Engineering Manager,Engineering,Employee,CC-4100,,ACTIVE,5
+E10004,Diego,Marin,diego.marin@example.com,diego.marin@example.com,Finance Analyst,Finance,Employee,CC-2200,,ACTIVE,2
+E10005,Ellis,Wright,ellis.wright@example.com,ellis.wright@example.com,Contract Engineer,Engineering,Contractor,CC-9100,E10003,ACTIVE,1
+E10006,Farah,Singh,farah.singh@example.com,farah.singh@example.com,Engineer,Engineering,Employee,CC-4100,E10003,LEAVE,2
+E10007,Gio,Rossi,gio.rossi@example.com,gio.rossi@example.com,Finance Analyst,Finance,Employee,CC-2200,,TERMINATED,4
+E10008,Hana,Kim,hana.kim@example.com,hana.kim@example.com,Engineer,Engineering,Employee,CC-4100,E10003,ACTIVE,6

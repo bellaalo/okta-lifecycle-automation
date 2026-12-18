@@ -1,0 +1,21 @@
+# Copy to terraform.tfvars. Do not commit terraform.tfvars.
+# Apply this stack only in an Okta developer org.
+
+okta_org_name       = "dev-123456"
+okta_base_url       = "okta.com"
+okta_client_id      = "0oa00000000000000000"
+okta_private_key_id = "terraform-okta-provider"
+
+# PKCS#8 PEM. Prefer a secrets manager or TF_VAR_okta_private_key over this file.
+okta_private_key = <<-PEM
+-----BEGIN PRIVATE KEY-----
+replace-with-the-terraform-service-app-key
+-----END PRIVATE KEY-----
+PEM
+
+identity_engine    = true
+assign_admin_roles = true
+
+# Replace the sample public modulus before a real apply.
+# service_public_jwk_n = ""
+# service_public_jwk_e = "AQAB"
