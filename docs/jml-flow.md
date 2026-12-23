@@ -4,59 +4,19 @@ This is a reference for an Okta **developer org**. The HR feed is the source of 
 
 ## Flow
 
-```mermaid
-flowchart TD
-  hr[HR feed CSV or JSON]
-  hash{Content hash already applied?}
-  find[GET user by employeeNumber]
-  join[Joiner: POST user with activate false]
-  move[Mover: POST changed profile attributes]
-  direct[Reconcile direct app-role groups]
-  activate[POST lifecycle activate sendEmail false]
-  leave[Leave: DELETE sessions then POST suspend]
-  term[Leaver: DELETE sessions, POST suspend, POST deactivate]
-  rules[Okta group rules re-evaluate]
-  apps[App assignment from population groups]
-  hook[Event hook user.lifecycle.deactivate]
-  scim[Downstream SCIM PATCH active false]
-  cert[Access certification report]
+![Joiner, mover, and leaver lifecycle flow](diagrams/jml-lifecycle.png)
 
-  hr --> hash
-  hash -->|yes| skip[Audit skip]
-  hash -->|no| find
-  find -->|ACTIVE and no account| join
-  find -->|ACTIVE and account exists| move
-  find -->|LEAVE| leave
-  find -->|TERMINATED| term
-  join --> direct
-  move --> direct
-  direct --> activate
-  activate --> rules
-  move --> rules
-  rules --> apps
-  term --> hook
-  hook --> scim
-  hr --> cert
-  apps --> cert
-```
+[Editable draw.io source](diagrams/jml-lifecycle.drawio)
 
 ## Leaver order
 
 Deactivation is asynchronous and, per Okta, deprovisions application assignments. Suspension is synchronous and blocks sign-in while that finishes. OAuth tokens are revoked explicitly because suspension is not a substitute for `oauthTokens=true`.
 
-```mermaid
-sequenceDiagram
-  participant HR as HR feed
-  participant JML as JML service
-  participant Okta as Okta
-  participant App as Downstream app
-  HR->>JML: employmentStatus TERMINATED
-  JML->>Okta: DELETE /api/v1/users/{id}/sessions?oauthTokens=true
-  JML->>Okta: POST /lifecycle/suspend
-  JML->>Okta: POST /lifecycle/deactivate?sendEmail=false
-  Okta-->>App: SCIM PATCH active false
-  Okta-->>JML: event hook user.lifecycle.deactivate
-```
+![Leaver sequence: revoke sessions, suspend, then deactivate](diagrams/leaver-sequence.png)
+
+[Editable draw.io source](diagrams/leaver-sequence.drawio)
+
+The event hook and the SCIM stub are independent. The JML service does not call either one. A SCIM `PATCH active false` happens only if a provisioning connector is configured. This repository's Terraform does not create that connector.
 
 Leave of absence stops after the session revoke and suspend. `forgetDevices` stays false so a returning person keeps remembered factors. Termination sets `forgetDevices=true`.
 

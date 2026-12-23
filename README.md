@@ -13,38 +13,11 @@ Behavior below was checked against Okta's public docs on **2026-12-05**. Tests t
 
 ## Flow
 
-```mermaid
-flowchart TD
-  hr[HR feed CSV or JSON]
-  hash{Content hash already applied?}
-  find[GET user by employeeNumber]
-  join[Joiner: POST user with activate false]
-  move[Mover: POST changed profile attributes]
-  direct[Reconcile direct app-role groups]
-  activate[POST lifecycle activate sendEmail false]
-  leave[Leave: DELETE sessions then POST suspend]
-  term[Leaver: DELETE sessions, POST suspend, POST deactivate]
-  rules[Okta group rules re-evaluate]
-  apps[App assignment from population groups]
-  hook[Event hook user.lifecycle.deactivate]
-  scim[Downstream SCIM PATCH active false]
+![Joiner, mover, and leaver overview for the Okta developer-org reference](docs/diagrams/jml-overview.png)
 
-  hr --> hash
-  hash -->|yes| skip[Audit skip]
-  hash -->|no| find
-  find -->|ACTIVE and no account| join
-  find -->|ACTIVE and account exists| move
-  find -->|LEAVE| leave
-  find -->|TERMINATED| term
-  join --> direct
-  move --> direct
-  direct --> activate
-  activate --> rules
-  move --> rules
-  rules --> apps
-  term --> hook
-  hook --> scim
-```
+[Editable draw.io source](docs/diagrams/jml-overview.drawio)
+
+The event hook and the SCIM stub are independent downstream paths. The JML service does not call either one. Terraform in this repo does not create a SCIM provisioning connector.
 
 The same picture is walked through in [docs/jml-flow.md](docs/jml-flow.md). SCIM request shapes are in [docs/scim.md](docs/scim.md).
 
@@ -57,6 +30,7 @@ The same picture is walked through in [docs/jml-flow.md](docs/jml-flow.md). SCIM
 | `config/role_catalog.json` | Direct groups the service may add and remove |
 | `samples/hr-feed/` | Fictional CSV and JSON feed |
 | `docs/` | Flow and SCIM notes |
+| `docs/diagrams/` | draw.io sources and rendered PNG diagrams |
 | `.github/workflows/ci.yml` | Ruff, pytest, `terraform fmt`, `terraform validate` |
 
 ## Lifecycle
@@ -154,7 +128,7 @@ terraform init
 terraform plan
 ```
 
-`identity_engine` defaults to true and creates an `okta_app_signon_policy` for the expense app (password plus a possession factor, catch-all deny). Classic orgs should set it to false; they get `okta_policy_signon` instead. `assign_admin_roles` defaults to true and needs the custom admin role feature. Set it to false to create apps and scope grants only.
+`identity_engine` defaults to true and creates an `okta_app_signon_policy` for the expense app (password plus a possession factor, catch-all deny). Classic orgs should set it to false. They get a classic MFA policy and an `okta_policy_signon` for `JML-Privileged-Access` instead of the Identity Engine app sign-on policy. `assign_admin_roles` defaults to true and needs the custom admin role feature. Set it to false to create apps and scope grants only.
 
 The provider block is OAuth: `client_id`, `private_key`, `private_key_id`, and `scopes`. That key belongs to the **Terraform** service app, which is a different app from the JML apps this stack creates. An SSWS `api_token` is intentionally not wired. Bootstrap the Terraform app once in the Admin Console (or a throwaway token you revoke), grant it the scopes in `terraform_api_scopes`, and then stop using the token.
 
@@ -216,7 +190,7 @@ jml scim --host 127.0.0.1 --port 8081
 
 ## Tests and CI
 
-`pytest` covers the sample feed (including a second run that makes no HTTP calls), a failed group write that is retried, dry-run, rate-limit wait, private-key JWT claims, the event hook verification handshake, and the SCIM filter / create / deactivate patch. GitHub Actions also runs `ruff` and `terraform init -backend=false && terraform validate`.
+`pytest` covers the sample feed (including a second run that makes no HTTP calls), a failed group write that is retried, dry-run, rate-limit wait, private-key JWT claims, the event hook verification handshake, and the SCIM filter / create / deactivate patch. GitHub Actions also runs `ruff check`, `ruff format --check`, and `terraform init -backend=false && terraform validate`.
 
 ## License
 
