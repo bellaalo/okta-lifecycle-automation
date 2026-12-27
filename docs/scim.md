@@ -45,11 +45,15 @@ Okta calls the app with the bearer token configured on the provisioning connecti
 
 ## How this relates to joiner, mover, and leaver
 
+![SCIM 2.0 downstream provisioning for the developer-org stub](diagrams/scim-provisioning.png)
+
+[Editable draw.io source](diagrams/scim-provisioning.drawio)
+
 The JML service writes the Okta user and Okta groups. It does not call the downstream app. When the expense app is assigned through a population group, Okta's provisioning feature is what calls SCIM:
 
 - Joiner activation assigns the app, and Okta creates the SCIM user.
 - A mover that changes groups pushes the group membership if group push is on.
-- Deactivate in Okta sends `active: false` after the lifecycle operation in the sequence diagram.
+- Deactivate in Okta sends `active: false` after the lifecycle operation in the leaver sequence in [jml-flow.md](jml-flow.md).
 
 Terraform in this repo creates the OIDC app and the group assignment. It does not create a SCIM provisioning connector. That connector is an Okta app integration (OIN or the App Integration Wizard) pointed at this stub's URL, and the provider does not model that connector as a first-class resource here.
 
